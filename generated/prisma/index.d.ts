@@ -55,7 +55,7 @@ export type LinhaOnibus = $Result.DefaultSelection<Prisma.$LinhaOnibusPayload>
  */
 export class PrismaClient<
   ClientOptions extends Prisma.PrismaClientOptions = Prisma.PrismaClientOptions,
-  U = 'log' extends keyof ClientOptions ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition> ? Prisma.GetEvents<ClientOptions['log']> : never : never,
+  const U = 'log' extends keyof ClientOptions ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition> ? Prisma.GetEvents<ClientOptions['log']> : never : never,
   ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
 > {
   [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['other'] }
@@ -271,8 +271,8 @@ export namespace Prisma {
   export import Exact = $Public.Exact
 
   /**
-   * Prisma Client JS version: 6.10.1
-   * Query Engine version: 9b628578b3b7cae625e8c927178f15a170e74a9c
+   * Prisma Client JS version: 6.13.0
+   * Query Engine version: 361e86d0ea4987e9f53a565309b3eed797a6bcbd
    */
   export type PrismaVersion = {
     client: string
@@ -1093,16 +1093,24 @@ export namespace Prisma {
     /**
      * @example
      * ```
-     * // Defaults to stdout
+     * // Shorthand for `emit: 'stdout'`
      * log: ['query', 'info', 'warn', 'error']
      * 
-     * // Emit as events
+     * // Emit as events only
      * log: [
-     *   { emit: 'stdout', level: 'query' },
-     *   { emit: 'stdout', level: 'info' },
-     *   { emit: 'stdout', level: 'warn' }
-     *   { emit: 'stdout', level: 'error' }
+     *   { emit: 'event', level: 'query' },
+     *   { emit: 'event', level: 'info' },
+     *   { emit: 'event', level: 'warn' }
+     *   { emit: 'event', level: 'error' }
      * ]
+     * 
+     * / Emit as events and log to stdout
+     * og: [
+     *  { emit: 'stdout', level: 'query' },
+     *  { emit: 'stdout', level: 'info' },
+     *  { emit: 'stdout', level: 'warn' }
+     *  { emit: 'stdout', level: 'error' }
+     * 
      * ```
      * Read more in our [docs](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-client/logging#the-log-option).
      */
@@ -1148,10 +1156,15 @@ export namespace Prisma {
     emit: 'stdout' | 'event'
   }
 
-  export type GetLogType<T extends LogLevel | LogDefinition> = T extends LogDefinition ? T['emit'] extends 'event' ? T['level'] : never : never
-  export type GetEvents<T extends any> = T extends Array<LogLevel | LogDefinition> ?
-    GetLogType<T[0]> | GetLogType<T[1]> | GetLogType<T[2]> | GetLogType<T[3]>
-    : never
+  export type CheckIsLogLevel<T> = T extends LogLevel ? T : never;
+
+  export type GetLogType<T> = CheckIsLogLevel<
+    T extends LogDefinition ? T['level'] : T
+  >;
+
+  export type GetEvents<T extends any[]> = T extends Array<LogLevel | LogDefinition>
+    ? GetLogType<T[number]>
+    : never;
 
   export type QueryEvent = {
     timestamp: Date
@@ -1228,54 +1241,6 @@ export namespace Prisma {
    */
 
 
-  /**
-   * Count Type UsuarioCountOutputType
-   */
-
-  export type UsuarioCountOutputType = {
-    historicos: number
-    recargas: number
-    Cartao: number
-  }
-
-  export type UsuarioCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    historicos?: boolean | UsuarioCountOutputTypeCountHistoricosArgs
-    recargas?: boolean | UsuarioCountOutputTypeCountRecargasArgs
-    Cartao?: boolean | UsuarioCountOutputTypeCountCartaoArgs
-  }
-
-  // Custom InputTypes
-  /**
-   * UsuarioCountOutputType without action
-   */
-  export type UsuarioCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the UsuarioCountOutputType
-     */
-    select?: UsuarioCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * UsuarioCountOutputType without action
-   */
-  export type UsuarioCountOutputTypeCountHistoricosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: HistoricoPagamentoWhereInput
-  }
-
-  /**
-   * UsuarioCountOutputType without action
-   */
-  export type UsuarioCountOutputTypeCountRecargasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: RecargaWhereInput
-  }
-
-  /**
-   * UsuarioCountOutputType without action
-   */
-  export type UsuarioCountOutputTypeCountCartaoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: CartaoWhereInput
-  }
-
 
   /**
    * Models
@@ -1303,21 +1268,21 @@ export namespace Prisma {
 
   export type UsuarioMinAggregateOutputType = {
     id: number | null
-    cpf: string | null
+    email: string | null
     senha: string | null
     tipo: string | null
   }
 
   export type UsuarioMaxAggregateOutputType = {
     id: number | null
-    cpf: string | null
+    email: string | null
     senha: string | null
     tipo: string | null
   }
 
   export type UsuarioCountAggregateOutputType = {
     id: number
-    cpf: number
+    email: number
     senha: number
     tipo: number
     _all: number
@@ -1334,21 +1299,21 @@ export namespace Prisma {
 
   export type UsuarioMinAggregateInputType = {
     id?: true
-    cpf?: true
+    email?: true
     senha?: true
     tipo?: true
   }
 
   export type UsuarioMaxAggregateInputType = {
     id?: true
-    cpf?: true
+    email?: true
     senha?: true
     tipo?: true
   }
 
   export type UsuarioCountAggregateInputType = {
     id?: true
-    cpf?: true
+    email?: true
     senha?: true
     tipo?: true
     _all?: true
@@ -1442,7 +1407,7 @@ export namespace Prisma {
 
   export type UsuarioGroupByOutputType = {
     id: number
-    cpf: string
+    email: string
     senha: string
     tipo: string
     _count: UsuarioCountAggregateOutputType | null
@@ -1468,56 +1433,40 @@ export namespace Prisma {
 
   export type UsuarioSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    cpf?: boolean
+    email?: boolean
     senha?: boolean
     tipo?: boolean
-    historicos?: boolean | Usuario$historicosArgs<ExtArgs>
-    recargas?: boolean | Usuario$recargasArgs<ExtArgs>
-    Cartao?: boolean | Usuario$CartaoArgs<ExtArgs>
-    _count?: boolean | UsuarioCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["usuario"]>
 
   export type UsuarioSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    cpf?: boolean
+    email?: boolean
     senha?: boolean
     tipo?: boolean
   }, ExtArgs["result"]["usuario"]>
 
   export type UsuarioSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    cpf?: boolean
+    email?: boolean
     senha?: boolean
     tipo?: boolean
   }, ExtArgs["result"]["usuario"]>
 
   export type UsuarioSelectScalar = {
     id?: boolean
-    cpf?: boolean
+    email?: boolean
     senha?: boolean
     tipo?: boolean
   }
 
-  export type UsuarioOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "cpf" | "senha" | "tipo", ExtArgs["result"]["usuario"]>
-  export type UsuarioInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    historicos?: boolean | Usuario$historicosArgs<ExtArgs>
-    recargas?: boolean | Usuario$recargasArgs<ExtArgs>
-    Cartao?: boolean | Usuario$CartaoArgs<ExtArgs>
-    _count?: boolean | UsuarioCountOutputTypeDefaultArgs<ExtArgs>
-  }
-  export type UsuarioIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type UsuarioIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UsuarioOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "senha" | "tipo", ExtArgs["result"]["usuario"]>
 
   export type $UsuarioPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Usuario"
-    objects: {
-      historicos: Prisma.$HistoricoPagamentoPayload<ExtArgs>[]
-      recargas: Prisma.$RecargaPayload<ExtArgs>[]
-      Cartao: Prisma.$CartaoPayload<ExtArgs>[]
-    }
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
-      cpf: string
+      email: string
       senha: string
       tipo: string
     }, ExtArgs["result"]["usuario"]>
@@ -1914,9 +1863,6 @@ export namespace Prisma {
    */
   export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    historicos<T extends Usuario$historicosArgs<ExtArgs> = {}>(args?: Subset<T, Usuario$historicosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HistoricoPagamentoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    recargas<T extends Usuario$recargasArgs<ExtArgs> = {}>(args?: Subset<T, Usuario$recargasArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    Cartao<T extends Usuario$CartaoArgs<ExtArgs> = {}>(args?: Subset<T, Usuario$CartaoArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CartaoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1947,7 +1893,7 @@ export namespace Prisma {
    */
   interface UsuarioFieldRefs {
     readonly id: FieldRef<"Usuario", 'Int'>
-    readonly cpf: FieldRef<"Usuario", 'String'>
+    readonly email: FieldRef<"Usuario", 'String'>
     readonly senha: FieldRef<"Usuario", 'String'>
     readonly tipo: FieldRef<"Usuario", 'String'>
   }
@@ -1967,10 +1913,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * Filter, which Usuario to fetch.
      */
     where: UsuarioWhereUniqueInput
@@ -1989,10 +1931,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * Filter, which Usuario to fetch.
      */
     where: UsuarioWhereUniqueInput
@@ -2010,10 +1948,6 @@ export namespace Prisma {
      * Omit specific fields from the Usuario
      */
     omit?: UsuarioOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
     /**
      * Filter, which Usuario to fetch.
      */
@@ -2063,10 +1997,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * Filter, which Usuario to fetch.
      */
     where?: UsuarioWhereInput
@@ -2115,10 +2045,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * Filter, which Usuarios to fetch.
      */
     where?: UsuarioWhereInput
@@ -2161,10 +2087,6 @@ export namespace Prisma {
      * Omit specific fields from the Usuario
      */
     omit?: UsuarioOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
     /**
      * The data needed to create a Usuario.
      */
@@ -2211,10 +2133,6 @@ export namespace Prisma {
      * Omit specific fields from the Usuario
      */
     omit?: UsuarioOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
     /**
      * The data needed to update a Usuario.
      */
@@ -2282,10 +2200,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * The filter to search for the Usuario to update in case it exists.
      */
     where: UsuarioWhereUniqueInput
@@ -2312,10 +2226,6 @@ export namespace Prisma {
      */
     omit?: UsuarioOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
-    /**
      * Filter which Usuario to delete.
      */
     where: UsuarioWhereUniqueInput
@@ -2336,78 +2246,6 @@ export namespace Prisma {
   }
 
   /**
-   * Usuario.historicos
-   */
-  export type Usuario$historicosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the HistoricoPagamento
-     */
-    select?: HistoricoPagamentoSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the HistoricoPagamento
-     */
-    omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    where?: HistoricoPagamentoWhereInput
-    orderBy?: HistoricoPagamentoOrderByWithRelationInput | HistoricoPagamentoOrderByWithRelationInput[]
-    cursor?: HistoricoPagamentoWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: HistoricoPagamentoScalarFieldEnum | HistoricoPagamentoScalarFieldEnum[]
-  }
-
-  /**
-   * Usuario.recargas
-   */
-  export type Usuario$recargasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Recarga
-     */
-    select?: RecargaSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Recarga
-     */
-    omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    where?: RecargaWhereInput
-    orderBy?: RecargaOrderByWithRelationInput | RecargaOrderByWithRelationInput[]
-    cursor?: RecargaWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: RecargaScalarFieldEnum | RecargaScalarFieldEnum[]
-  }
-
-  /**
-   * Usuario.Cartao
-   */
-  export type Usuario$CartaoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Cartao
-     */
-    select?: CartaoSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Cartao
-     */
-    omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    where?: CartaoWhereInput
-    orderBy?: CartaoOrderByWithRelationInput | CartaoOrderByWithRelationInput[]
-    cursor?: CartaoWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: CartaoScalarFieldEnum | CartaoScalarFieldEnum[]
-  }
-
-  /**
    * Usuario without action
    */
   export type UsuarioDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2419,10 +2257,6 @@ export namespace Prisma {
      * Omit specific fields from the Usuario
      */
     omit?: UsuarioOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: UsuarioInclude<ExtArgs> | null
   }
 
 
@@ -2612,21 +2446,18 @@ export namespace Prisma {
     id?: boolean
     numero?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cartao"]>
 
   export type CartaoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     numero?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cartao"]>
 
   export type CartaoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     numero?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["cartao"]>
 
   export type CartaoSelectScalar = {
@@ -2636,21 +2467,10 @@ export namespace Prisma {
   }
 
   export type CartaoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "numero" | "usuarioId", ExtArgs["result"]["cartao"]>
-  export type CartaoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type CartaoIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type CartaoIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
 
   export type $CartaoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Cartao"
-    objects: {
-      usuario: Prisma.$UsuarioPayload<ExtArgs>
-    }
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
       numero: string
@@ -3049,7 +2869,6 @@ export namespace Prisma {
    */
   export interface Prisma__CartaoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    usuario<T extends UsuarioDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UsuarioDefaultArgs<ExtArgs>>): Prisma__UsuarioClient<$Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3099,10 +2918,6 @@ export namespace Prisma {
      */
     omit?: CartaoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    /**
      * Filter, which Cartao to fetch.
      */
     where: CartaoWhereUniqueInput
@@ -3121,10 +2936,6 @@ export namespace Prisma {
      */
     omit?: CartaoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    /**
      * Filter, which Cartao to fetch.
      */
     where: CartaoWhereUniqueInput
@@ -3142,10 +2953,6 @@ export namespace Prisma {
      * Omit specific fields from the Cartao
      */
     omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
     /**
      * Filter, which Cartao to fetch.
      */
@@ -3195,10 +3002,6 @@ export namespace Prisma {
      */
     omit?: CartaoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    /**
      * Filter, which Cartao to fetch.
      */
     where?: CartaoWhereInput
@@ -3247,10 +3050,6 @@ export namespace Prisma {
      */
     omit?: CartaoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    /**
      * Filter, which Cartaos to fetch.
      */
     where?: CartaoWhereInput
@@ -3294,10 +3093,6 @@ export namespace Prisma {
      */
     omit?: CartaoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
-    /**
      * The data needed to create a Cartao.
      */
     data: XOR<CartaoCreateInput, CartaoUncheckedCreateInput>
@@ -3329,10 +3124,6 @@ export namespace Prisma {
      * The data used to create many Cartaos.
      */
     data: CartaoCreateManyInput | CartaoCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3347,10 +3138,6 @@ export namespace Prisma {
      * Omit specific fields from the Cartao
      */
     omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
     /**
      * The data needed to update a Cartao.
      */
@@ -3403,10 +3190,6 @@ export namespace Prisma {
      * Limit how many Cartaos to update.
      */
     limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3421,10 +3204,6 @@ export namespace Prisma {
      * Omit specific fields from the Cartao
      */
     omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
     /**
      * The filter to search for the Cartao to update in case it exists.
      */
@@ -3451,10 +3230,6 @@ export namespace Prisma {
      * Omit specific fields from the Cartao
      */
     omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
     /**
      * Filter which Cartao to delete.
      */
@@ -3487,10 +3262,6 @@ export namespace Prisma {
      * Omit specific fields from the Cartao
      */
     omit?: CartaoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: CartaoInclude<ExtArgs> | null
   }
 
 
@@ -3700,7 +3471,6 @@ export namespace Prisma {
     tipo?: boolean
     data?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recarga"]>
 
   export type RecargaSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -3709,7 +3479,6 @@ export namespace Prisma {
     tipo?: boolean
     data?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recarga"]>
 
   export type RecargaSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -3718,7 +3487,6 @@ export namespace Prisma {
     tipo?: boolean
     data?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["recarga"]>
 
   export type RecargaSelectScalar = {
@@ -3730,21 +3498,10 @@ export namespace Prisma {
   }
 
   export type RecargaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "valor" | "tipo" | "data" | "usuarioId", ExtArgs["result"]["recarga"]>
-  export type RecargaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type RecargaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type RecargaIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
 
   export type $RecargaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Recarga"
-    objects: {
-      usuario: Prisma.$UsuarioPayload<ExtArgs>
-    }
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
       valor: number
@@ -4145,7 +3902,6 @@ export namespace Prisma {
    */
   export interface Prisma__RecargaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    usuario<T extends UsuarioDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UsuarioDefaultArgs<ExtArgs>>): Prisma__UsuarioClient<$Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4197,10 +3953,6 @@ export namespace Prisma {
      */
     omit?: RecargaOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    /**
      * Filter, which Recarga to fetch.
      */
     where: RecargaWhereUniqueInput
@@ -4219,10 +3971,6 @@ export namespace Prisma {
      */
     omit?: RecargaOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    /**
      * Filter, which Recarga to fetch.
      */
     where: RecargaWhereUniqueInput
@@ -4240,10 +3988,6 @@ export namespace Prisma {
      * Omit specific fields from the Recarga
      */
     omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
     /**
      * Filter, which Recarga to fetch.
      */
@@ -4293,10 +4037,6 @@ export namespace Prisma {
      */
     omit?: RecargaOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    /**
      * Filter, which Recarga to fetch.
      */
     where?: RecargaWhereInput
@@ -4345,10 +4085,6 @@ export namespace Prisma {
      */
     omit?: RecargaOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    /**
      * Filter, which Recargas to fetch.
      */
     where?: RecargaWhereInput
@@ -4392,10 +4128,6 @@ export namespace Prisma {
      */
     omit?: RecargaOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
-    /**
      * The data needed to create a Recarga.
      */
     data: XOR<RecargaCreateInput, RecargaUncheckedCreateInput>
@@ -4427,10 +4159,6 @@ export namespace Prisma {
      * The data used to create many Recargas.
      */
     data: RecargaCreateManyInput | RecargaCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -4445,10 +4173,6 @@ export namespace Prisma {
      * Omit specific fields from the Recarga
      */
     omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
     /**
      * The data needed to update a Recarga.
      */
@@ -4501,10 +4225,6 @@ export namespace Prisma {
      * Limit how many Recargas to update.
      */
     limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -4519,10 +4239,6 @@ export namespace Prisma {
      * Omit specific fields from the Recarga
      */
     omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
     /**
      * The filter to search for the Recarga to update in case it exists.
      */
@@ -4549,10 +4265,6 @@ export namespace Prisma {
      * Omit specific fields from the Recarga
      */
     omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
     /**
      * Filter which Recarga to delete.
      */
@@ -4585,10 +4297,6 @@ export namespace Prisma {
      * Omit specific fields from the Recarga
      */
     omit?: RecargaOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: RecargaInclude<ExtArgs> | null
   }
 
 
@@ -4798,7 +4506,6 @@ export namespace Prisma {
     valor?: boolean
     cartao?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["historicoPagamento"]>
 
   export type HistoricoPagamentoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4807,7 +4514,6 @@ export namespace Prisma {
     valor?: boolean
     cartao?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["historicoPagamento"]>
 
   export type HistoricoPagamentoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4816,7 +4522,6 @@ export namespace Prisma {
     valor?: boolean
     cartao?: boolean
     usuarioId?: boolean
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["historicoPagamento"]>
 
   export type HistoricoPagamentoSelectScalar = {
@@ -4828,21 +4533,10 @@ export namespace Prisma {
   }
 
   export type HistoricoPagamentoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "data" | "valor" | "cartao" | "usuarioId", ExtArgs["result"]["historicoPagamento"]>
-  export type HistoricoPagamentoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type HistoricoPagamentoIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
-  export type HistoricoPagamentoIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    usuario?: boolean | UsuarioDefaultArgs<ExtArgs>
-  }
 
   export type $HistoricoPagamentoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "HistoricoPagamento"
-    objects: {
-      usuario: Prisma.$UsuarioPayload<ExtArgs>
-    }
+    objects: {}
     scalars: $Extensions.GetPayloadResult<{
       id: number
       data: Date
@@ -5243,7 +4937,6 @@ export namespace Prisma {
    */
   export interface Prisma__HistoricoPagamentoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    usuario<T extends UsuarioDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UsuarioDefaultArgs<ExtArgs>>): Prisma__UsuarioClient<$Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5295,10 +4988,6 @@ export namespace Prisma {
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    /**
      * Filter, which HistoricoPagamento to fetch.
      */
     where: HistoricoPagamentoWhereUniqueInput
@@ -5317,10 +5006,6 @@ export namespace Prisma {
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    /**
      * Filter, which HistoricoPagamento to fetch.
      */
     where: HistoricoPagamentoWhereUniqueInput
@@ -5338,10 +5023,6 @@ export namespace Prisma {
      * Omit specific fields from the HistoricoPagamento
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
     /**
      * Filter, which HistoricoPagamento to fetch.
      */
@@ -5391,10 +5072,6 @@ export namespace Prisma {
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    /**
      * Filter, which HistoricoPagamento to fetch.
      */
     where?: HistoricoPagamentoWhereInput
@@ -5443,10 +5120,6 @@ export namespace Prisma {
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    /**
      * Filter, which HistoricoPagamentos to fetch.
      */
     where?: HistoricoPagamentoWhereInput
@@ -5490,10 +5163,6 @@ export namespace Prisma {
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
     /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
-    /**
      * The data needed to create a HistoricoPagamento.
      */
     data: XOR<HistoricoPagamentoCreateInput, HistoricoPagamentoUncheckedCreateInput>
@@ -5525,10 +5194,6 @@ export namespace Prisma {
      * The data used to create many HistoricoPagamentos.
      */
     data: HistoricoPagamentoCreateManyInput | HistoricoPagamentoCreateManyInput[]
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -5543,10 +5208,6 @@ export namespace Prisma {
      * Omit specific fields from the HistoricoPagamento
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
     /**
      * The data needed to update a HistoricoPagamento.
      */
@@ -5599,10 +5260,6 @@ export namespace Prisma {
      * Limit how many HistoricoPagamentos to update.
      */
     limit?: number
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -5617,10 +5274,6 @@ export namespace Prisma {
      * Omit specific fields from the HistoricoPagamento
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
     /**
      * The filter to search for the HistoricoPagamento to update in case it exists.
      */
@@ -5647,10 +5300,6 @@ export namespace Prisma {
      * Omit specific fields from the HistoricoPagamento
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
     /**
      * Filter which HistoricoPagamento to delete.
      */
@@ -5683,10 +5332,6 @@ export namespace Prisma {
      * Omit specific fields from the HistoricoPagamento
      */
     omit?: HistoricoPagamentoOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: HistoricoPagamentoInclude<ExtArgs> | null
   }
 
 
@@ -6769,7 +6414,7 @@ export namespace Prisma {
 
   export const UsuarioScalarFieldEnum: {
     id: 'id',
-    cpf: 'cpf',
+    email: 'email',
     senha: 'senha',
     tipo: 'tipo'
   };
@@ -6871,40 +6516,31 @@ export namespace Prisma {
     OR?: UsuarioWhereInput[]
     NOT?: UsuarioWhereInput | UsuarioWhereInput[]
     id?: IntFilter<"Usuario"> | number
-    cpf?: StringFilter<"Usuario"> | string
+    email?: StringFilter<"Usuario"> | string
     senha?: StringFilter<"Usuario"> | string
     tipo?: StringFilter<"Usuario"> | string
-    historicos?: HistoricoPagamentoListRelationFilter
-    recargas?: RecargaListRelationFilter
-    Cartao?: CartaoListRelationFilter
   }
 
   export type UsuarioOrderByWithRelationInput = {
     id?: SortOrder
-    cpf?: SortOrder
+    email?: SortOrder
     senha?: SortOrder
     tipo?: SortOrder
-    historicos?: HistoricoPagamentoOrderByRelationAggregateInput
-    recargas?: RecargaOrderByRelationAggregateInput
-    Cartao?: CartaoOrderByRelationAggregateInput
   }
 
   export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    cpf?: string
+    email?: string
     AND?: UsuarioWhereInput | UsuarioWhereInput[]
     OR?: UsuarioWhereInput[]
     NOT?: UsuarioWhereInput | UsuarioWhereInput[]
     senha?: StringFilter<"Usuario"> | string
     tipo?: StringFilter<"Usuario"> | string
-    historicos?: HistoricoPagamentoListRelationFilter
-    recargas?: RecargaListRelationFilter
-    Cartao?: CartaoListRelationFilter
-  }, "id" | "cpf">
+  }, "id" | "email">
 
   export type UsuarioOrderByWithAggregationInput = {
     id?: SortOrder
-    cpf?: SortOrder
+    email?: SortOrder
     senha?: SortOrder
     tipo?: SortOrder
     _count?: UsuarioCountOrderByAggregateInput
@@ -6919,7 +6555,7 @@ export namespace Prisma {
     OR?: UsuarioScalarWhereWithAggregatesInput[]
     NOT?: UsuarioScalarWhereWithAggregatesInput | UsuarioScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Usuario"> | number
-    cpf?: StringWithAggregatesFilter<"Usuario"> | string
+    email?: StringWithAggregatesFilter<"Usuario"> | string
     senha?: StringWithAggregatesFilter<"Usuario"> | string
     tipo?: StringWithAggregatesFilter<"Usuario"> | string
   }
@@ -6931,14 +6567,12 @@ export namespace Prisma {
     id?: IntFilter<"Cartao"> | number
     numero?: StringFilter<"Cartao"> | string
     usuarioId?: IntFilter<"Cartao"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }
 
   export type CartaoOrderByWithRelationInput = {
     id?: SortOrder
     numero?: SortOrder
     usuarioId?: SortOrder
-    usuario?: UsuarioOrderByWithRelationInput
   }
 
   export type CartaoWhereUniqueInput = Prisma.AtLeast<{
@@ -6948,7 +6582,6 @@ export namespace Prisma {
     OR?: CartaoWhereInput[]
     NOT?: CartaoWhereInput | CartaoWhereInput[]
     usuarioId?: IntFilter<"Cartao"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }, "id" | "numero">
 
   export type CartaoOrderByWithAggregationInput = {
@@ -6980,7 +6613,6 @@ export namespace Prisma {
     tipo?: StringFilter<"Recarga"> | string
     data?: DateTimeFilter<"Recarga"> | Date | string
     usuarioId?: IntFilter<"Recarga"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }
 
   export type RecargaOrderByWithRelationInput = {
@@ -6989,7 +6621,6 @@ export namespace Prisma {
     tipo?: SortOrder
     data?: SortOrder
     usuarioId?: SortOrder
-    usuario?: UsuarioOrderByWithRelationInput
   }
 
   export type RecargaWhereUniqueInput = Prisma.AtLeast<{
@@ -7001,7 +6632,6 @@ export namespace Prisma {
     tipo?: StringFilter<"Recarga"> | string
     data?: DateTimeFilter<"Recarga"> | Date | string
     usuarioId?: IntFilter<"Recarga"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }, "id">
 
   export type RecargaOrderByWithAggregationInput = {
@@ -7037,7 +6667,6 @@ export namespace Prisma {
     valor?: FloatFilter<"HistoricoPagamento"> | number
     cartao?: StringFilter<"HistoricoPagamento"> | string
     usuarioId?: IntFilter<"HistoricoPagamento"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }
 
   export type HistoricoPagamentoOrderByWithRelationInput = {
@@ -7046,7 +6675,6 @@ export namespace Prisma {
     valor?: SortOrder
     cartao?: SortOrder
     usuarioId?: SortOrder
-    usuario?: UsuarioOrderByWithRelationInput
   }
 
   export type HistoricoPagamentoWhereUniqueInput = Prisma.AtLeast<{
@@ -7058,7 +6686,6 @@ export namespace Prisma {
     valor?: FloatFilter<"HistoricoPagamento"> | number
     cartao?: StringFilter<"HistoricoPagamento"> | string
     usuarioId?: IntFilter<"HistoricoPagamento"> | number
-    usuario?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }, "id">
 
   export type HistoricoPagamentoOrderByWithAggregationInput = {
@@ -7155,66 +6782,54 @@ export namespace Prisma {
   }
 
   export type UsuarioCreateInput = {
-    cpf: string
+    email: string
     senha: string
     tipo: string
-    historicos?: HistoricoPagamentoCreateNestedManyWithoutUsuarioInput
-    recargas?: RecargaCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoCreateNestedManyWithoutUsuarioInput
   }
 
   export type UsuarioUncheckedCreateInput = {
     id?: number
-    cpf: string
+    email: string
     senha: string
     tipo: string
-    historicos?: HistoricoPagamentoUncheckedCreateNestedManyWithoutUsuarioInput
-    recargas?: RecargaUncheckedCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoUncheckedCreateNestedManyWithoutUsuarioInput
   }
 
   export type UsuarioUpdateInput = {
-    cpf?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     senha?: StringFieldUpdateOperationsInput | string
     tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUpdateManyWithoutUsuarioNestedInput
-    recargas?: RecargaUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUpdateManyWithoutUsuarioNestedInput
   }
 
   export type UsuarioUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
-    cpf?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     senha?: StringFieldUpdateOperationsInput | string
     tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioNestedInput
-    recargas?: RecargaUncheckedUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUncheckedUpdateManyWithoutUsuarioNestedInput
   }
 
   export type UsuarioCreateManyInput = {
     id?: number
-    cpf: string
+    email: string
     senha: string
     tipo: string
   }
 
   export type UsuarioUpdateManyMutationInput = {
-    cpf?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     senha?: StringFieldUpdateOperationsInput | string
     tipo?: StringFieldUpdateOperationsInput | string
   }
 
   export type UsuarioUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
-    cpf?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     senha?: StringFieldUpdateOperationsInput | string
     tipo?: StringFieldUpdateOperationsInput | string
   }
 
   export type CartaoCreateInput = {
     numero: string
-    usuario: UsuarioCreateNestedOneWithoutCartaoInput
+    usuarioId: number
   }
 
   export type CartaoUncheckedCreateInput = {
@@ -7225,7 +6840,7 @@ export namespace Prisma {
 
   export type CartaoUpdateInput = {
     numero?: StringFieldUpdateOperationsInput | string
-    usuario?: UsuarioUpdateOneRequiredWithoutCartaoNestedInput
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type CartaoUncheckedUpdateInput = {
@@ -7242,6 +6857,7 @@ export namespace Prisma {
 
   export type CartaoUpdateManyMutationInput = {
     numero?: StringFieldUpdateOperationsInput | string
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type CartaoUncheckedUpdateManyInput = {
@@ -7254,7 +6870,7 @@ export namespace Prisma {
     valor: number
     tipo: string
     data?: Date | string
-    usuario: UsuarioCreateNestedOneWithoutRecargasInput
+    usuarioId: number
   }
 
   export type RecargaUncheckedCreateInput = {
@@ -7269,7 +6885,7 @@ export namespace Prisma {
     valor?: FloatFieldUpdateOperationsInput | number
     tipo?: StringFieldUpdateOperationsInput | string
     data?: DateTimeFieldUpdateOperationsInput | Date | string
-    usuario?: UsuarioUpdateOneRequiredWithoutRecargasNestedInput
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type RecargaUncheckedUpdateInput = {
@@ -7292,6 +6908,7 @@ export namespace Prisma {
     valor?: FloatFieldUpdateOperationsInput | number
     tipo?: StringFieldUpdateOperationsInput | string
     data?: DateTimeFieldUpdateOperationsInput | Date | string
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type RecargaUncheckedUpdateManyInput = {
@@ -7306,7 +6923,7 @@ export namespace Prisma {
     data: Date | string
     valor: number
     cartao: string
-    usuario: UsuarioCreateNestedOneWithoutHistoricosInput
+    usuarioId: number
   }
 
   export type HistoricoPagamentoUncheckedCreateInput = {
@@ -7321,7 +6938,7 @@ export namespace Prisma {
     data?: DateTimeFieldUpdateOperationsInput | Date | string
     valor?: FloatFieldUpdateOperationsInput | number
     cartao?: StringFieldUpdateOperationsInput | string
-    usuario?: UsuarioUpdateOneRequiredWithoutHistoricosNestedInput
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type HistoricoPagamentoUncheckedUpdateInput = {
@@ -7344,6 +6961,7 @@ export namespace Prisma {
     data?: DateTimeFieldUpdateOperationsInput | Date | string
     valor?: FloatFieldUpdateOperationsInput | number
     cartao?: StringFieldUpdateOperationsInput | string
+    usuarioId?: IntFieldUpdateOperationsInput | number
   }
 
   export type HistoricoPagamentoUncheckedUpdateManyInput = {
@@ -7453,39 +7071,9 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type HistoricoPagamentoListRelationFilter = {
-    every?: HistoricoPagamentoWhereInput
-    some?: HistoricoPagamentoWhereInput
-    none?: HistoricoPagamentoWhereInput
-  }
-
-  export type RecargaListRelationFilter = {
-    every?: RecargaWhereInput
-    some?: RecargaWhereInput
-    none?: RecargaWhereInput
-  }
-
-  export type CartaoListRelationFilter = {
-    every?: CartaoWhereInput
-    some?: CartaoWhereInput
-    none?: CartaoWhereInput
-  }
-
-  export type HistoricoPagamentoOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type RecargaOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type CartaoOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
   export type UsuarioCountOrderByAggregateInput = {
     id?: SortOrder
-    cpf?: SortOrder
+    email?: SortOrder
     senha?: SortOrder
     tipo?: SortOrder
   }
@@ -7496,14 +7084,14 @@ export namespace Prisma {
 
   export type UsuarioMaxOrderByAggregateInput = {
     id?: SortOrder
-    cpf?: SortOrder
+    email?: SortOrder
     senha?: SortOrder
     tipo?: SortOrder
   }
 
   export type UsuarioMinOrderByAggregateInput = {
     id?: SortOrder
-    cpf?: SortOrder
+    email?: SortOrder
     senha?: SortOrder
     tipo?: SortOrder
   }
@@ -7543,11 +7131,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
-  }
-
-  export type UsuarioScalarRelationFilter = {
-    is?: UsuarioWhereInput
-    isNot?: UsuarioWhereInput
   }
 
   export type CartaoCountOrderByAggregateInput = {
@@ -7743,92 +7326,8 @@ export namespace Prisma {
     id?: SortOrder
   }
 
-  export type HistoricoPagamentoCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput> | HistoricoPagamentoCreateWithoutUsuarioInput[] | HistoricoPagamentoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: HistoricoPagamentoCreateOrConnectWithoutUsuarioInput | HistoricoPagamentoCreateOrConnectWithoutUsuarioInput[]
-    createMany?: HistoricoPagamentoCreateManyUsuarioInputEnvelope
-    connect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-  }
-
-  export type RecargaCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput> | RecargaCreateWithoutUsuarioInput[] | RecargaUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: RecargaCreateOrConnectWithoutUsuarioInput | RecargaCreateOrConnectWithoutUsuarioInput[]
-    createMany?: RecargaCreateManyUsuarioInputEnvelope
-    connect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-  }
-
-  export type CartaoCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput> | CartaoCreateWithoutUsuarioInput[] | CartaoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: CartaoCreateOrConnectWithoutUsuarioInput | CartaoCreateOrConnectWithoutUsuarioInput[]
-    createMany?: CartaoCreateManyUsuarioInputEnvelope
-    connect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-  }
-
-  export type HistoricoPagamentoUncheckedCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput> | HistoricoPagamentoCreateWithoutUsuarioInput[] | HistoricoPagamentoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: HistoricoPagamentoCreateOrConnectWithoutUsuarioInput | HistoricoPagamentoCreateOrConnectWithoutUsuarioInput[]
-    createMany?: HistoricoPagamentoCreateManyUsuarioInputEnvelope
-    connect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-  }
-
-  export type RecargaUncheckedCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput> | RecargaCreateWithoutUsuarioInput[] | RecargaUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: RecargaCreateOrConnectWithoutUsuarioInput | RecargaCreateOrConnectWithoutUsuarioInput[]
-    createMany?: RecargaCreateManyUsuarioInputEnvelope
-    connect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-  }
-
-  export type CartaoUncheckedCreateNestedManyWithoutUsuarioInput = {
-    create?: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput> | CartaoCreateWithoutUsuarioInput[] | CartaoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: CartaoCreateOrConnectWithoutUsuarioInput | CartaoCreateOrConnectWithoutUsuarioInput[]
-    createMany?: CartaoCreateManyUsuarioInputEnvelope
-    connect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-  }
-
   export type StringFieldUpdateOperationsInput = {
     set?: string
-  }
-
-  export type HistoricoPagamentoUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput> | HistoricoPagamentoCreateWithoutUsuarioInput[] | HistoricoPagamentoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: HistoricoPagamentoCreateOrConnectWithoutUsuarioInput | HistoricoPagamentoCreateOrConnectWithoutUsuarioInput[]
-    upsert?: HistoricoPagamentoUpsertWithWhereUniqueWithoutUsuarioInput | HistoricoPagamentoUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: HistoricoPagamentoCreateManyUsuarioInputEnvelope
-    set?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    disconnect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    delete?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    connect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    update?: HistoricoPagamentoUpdateWithWhereUniqueWithoutUsuarioInput | HistoricoPagamentoUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: HistoricoPagamentoUpdateManyWithWhereWithoutUsuarioInput | HistoricoPagamentoUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: HistoricoPagamentoScalarWhereInput | HistoricoPagamentoScalarWhereInput[]
-  }
-
-  export type RecargaUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput> | RecargaCreateWithoutUsuarioInput[] | RecargaUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: RecargaCreateOrConnectWithoutUsuarioInput | RecargaCreateOrConnectWithoutUsuarioInput[]
-    upsert?: RecargaUpsertWithWhereUniqueWithoutUsuarioInput | RecargaUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: RecargaCreateManyUsuarioInputEnvelope
-    set?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    disconnect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    delete?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    connect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    update?: RecargaUpdateWithWhereUniqueWithoutUsuarioInput | RecargaUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: RecargaUpdateManyWithWhereWithoutUsuarioInput | RecargaUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: RecargaScalarWhereInput | RecargaScalarWhereInput[]
-  }
-
-  export type CartaoUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput> | CartaoCreateWithoutUsuarioInput[] | CartaoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: CartaoCreateOrConnectWithoutUsuarioInput | CartaoCreateOrConnectWithoutUsuarioInput[]
-    upsert?: CartaoUpsertWithWhereUniqueWithoutUsuarioInput | CartaoUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: CartaoCreateManyUsuarioInputEnvelope
-    set?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    disconnect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    delete?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    connect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    update?: CartaoUpdateWithWhereUniqueWithoutUsuarioInput | CartaoUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: CartaoUpdateManyWithWhereWithoutUsuarioInput | CartaoUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: CartaoScalarWhereInput | CartaoScalarWhereInput[]
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -7837,68 +7336,6 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
-  }
-
-  export type HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput> | HistoricoPagamentoCreateWithoutUsuarioInput[] | HistoricoPagamentoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: HistoricoPagamentoCreateOrConnectWithoutUsuarioInput | HistoricoPagamentoCreateOrConnectWithoutUsuarioInput[]
-    upsert?: HistoricoPagamentoUpsertWithWhereUniqueWithoutUsuarioInput | HistoricoPagamentoUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: HistoricoPagamentoCreateManyUsuarioInputEnvelope
-    set?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    disconnect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    delete?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    connect?: HistoricoPagamentoWhereUniqueInput | HistoricoPagamentoWhereUniqueInput[]
-    update?: HistoricoPagamentoUpdateWithWhereUniqueWithoutUsuarioInput | HistoricoPagamentoUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: HistoricoPagamentoUpdateManyWithWhereWithoutUsuarioInput | HistoricoPagamentoUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: HistoricoPagamentoScalarWhereInput | HistoricoPagamentoScalarWhereInput[]
-  }
-
-  export type RecargaUncheckedUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput> | RecargaCreateWithoutUsuarioInput[] | RecargaUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: RecargaCreateOrConnectWithoutUsuarioInput | RecargaCreateOrConnectWithoutUsuarioInput[]
-    upsert?: RecargaUpsertWithWhereUniqueWithoutUsuarioInput | RecargaUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: RecargaCreateManyUsuarioInputEnvelope
-    set?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    disconnect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    delete?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    connect?: RecargaWhereUniqueInput | RecargaWhereUniqueInput[]
-    update?: RecargaUpdateWithWhereUniqueWithoutUsuarioInput | RecargaUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: RecargaUpdateManyWithWhereWithoutUsuarioInput | RecargaUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: RecargaScalarWhereInput | RecargaScalarWhereInput[]
-  }
-
-  export type CartaoUncheckedUpdateManyWithoutUsuarioNestedInput = {
-    create?: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput> | CartaoCreateWithoutUsuarioInput[] | CartaoUncheckedCreateWithoutUsuarioInput[]
-    connectOrCreate?: CartaoCreateOrConnectWithoutUsuarioInput | CartaoCreateOrConnectWithoutUsuarioInput[]
-    upsert?: CartaoUpsertWithWhereUniqueWithoutUsuarioInput | CartaoUpsertWithWhereUniqueWithoutUsuarioInput[]
-    createMany?: CartaoCreateManyUsuarioInputEnvelope
-    set?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    disconnect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    delete?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    connect?: CartaoWhereUniqueInput | CartaoWhereUniqueInput[]
-    update?: CartaoUpdateWithWhereUniqueWithoutUsuarioInput | CartaoUpdateWithWhereUniqueWithoutUsuarioInput[]
-    updateMany?: CartaoUpdateManyWithWhereWithoutUsuarioInput | CartaoUpdateManyWithWhereWithoutUsuarioInput[]
-    deleteMany?: CartaoScalarWhereInput | CartaoScalarWhereInput[]
-  }
-
-  export type UsuarioCreateNestedOneWithoutCartaoInput = {
-    create?: XOR<UsuarioCreateWithoutCartaoInput, UsuarioUncheckedCreateWithoutCartaoInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutCartaoInput
-    connect?: UsuarioWhereUniqueInput
-  }
-
-  export type UsuarioUpdateOneRequiredWithoutCartaoNestedInput = {
-    create?: XOR<UsuarioCreateWithoutCartaoInput, UsuarioUncheckedCreateWithoutCartaoInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutCartaoInput
-    upsert?: UsuarioUpsertWithoutCartaoInput
-    connect?: UsuarioWhereUniqueInput
-    update?: XOR<XOR<UsuarioUpdateToOneWithWhereWithoutCartaoInput, UsuarioUpdateWithoutCartaoInput>, UsuarioUncheckedUpdateWithoutCartaoInput>
-  }
-
-  export type UsuarioCreateNestedOneWithoutRecargasInput = {
-    create?: XOR<UsuarioCreateWithoutRecargasInput, UsuarioUncheckedCreateWithoutRecargasInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutRecargasInput
-    connect?: UsuarioWhereUniqueInput
   }
 
   export type FloatFieldUpdateOperationsInput = {
@@ -7911,28 +7348,6 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
-  }
-
-  export type UsuarioUpdateOneRequiredWithoutRecargasNestedInput = {
-    create?: XOR<UsuarioCreateWithoutRecargasInput, UsuarioUncheckedCreateWithoutRecargasInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutRecargasInput
-    upsert?: UsuarioUpsertWithoutRecargasInput
-    connect?: UsuarioWhereUniqueInput
-    update?: XOR<XOR<UsuarioUpdateToOneWithWhereWithoutRecargasInput, UsuarioUpdateWithoutRecargasInput>, UsuarioUncheckedUpdateWithoutRecargasInput>
-  }
-
-  export type UsuarioCreateNestedOneWithoutHistoricosInput = {
-    create?: XOR<UsuarioCreateWithoutHistoricosInput, UsuarioUncheckedCreateWithoutHistoricosInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutHistoricosInput
-    connect?: UsuarioWhereUniqueInput
-  }
-
-  export type UsuarioUpdateOneRequiredWithoutHistoricosNestedInput = {
-    create?: XOR<UsuarioCreateWithoutHistoricosInput, UsuarioUncheckedCreateWithoutHistoricosInput>
-    connectOrCreate?: UsuarioCreateOrConnectWithoutHistoricosInput
-    upsert?: UsuarioUpsertWithoutHistoricosInput
-    connect?: UsuarioWhereUniqueInput
-    update?: XOR<XOR<UsuarioUpdateToOneWithWhereWithoutHistoricosInput, UsuarioUpdateWithoutHistoricosInput>, UsuarioUncheckedUpdateWithoutHistoricosInput>
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -8043,370 +7458,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type HistoricoPagamentoCreateWithoutUsuarioInput = {
-    data: Date | string
-    valor: number
-    cartao: string
-  }
-
-  export type HistoricoPagamentoUncheckedCreateWithoutUsuarioInput = {
-    id?: number
-    data: Date | string
-    valor: number
-    cartao: string
-  }
-
-  export type HistoricoPagamentoCreateOrConnectWithoutUsuarioInput = {
-    where: HistoricoPagamentoWhereUniqueInput
-    create: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type HistoricoPagamentoCreateManyUsuarioInputEnvelope = {
-    data: HistoricoPagamentoCreateManyUsuarioInput | HistoricoPagamentoCreateManyUsuarioInput[]
-  }
-
-  export type RecargaCreateWithoutUsuarioInput = {
-    valor: number
-    tipo: string
-    data?: Date | string
-  }
-
-  export type RecargaUncheckedCreateWithoutUsuarioInput = {
-    id?: number
-    valor: number
-    tipo: string
-    data?: Date | string
-  }
-
-  export type RecargaCreateOrConnectWithoutUsuarioInput = {
-    where: RecargaWhereUniqueInput
-    create: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type RecargaCreateManyUsuarioInputEnvelope = {
-    data: RecargaCreateManyUsuarioInput | RecargaCreateManyUsuarioInput[]
-  }
-
-  export type CartaoCreateWithoutUsuarioInput = {
-    numero: string
-  }
-
-  export type CartaoUncheckedCreateWithoutUsuarioInput = {
-    id?: number
-    numero: string
-  }
-
-  export type CartaoCreateOrConnectWithoutUsuarioInput = {
-    where: CartaoWhereUniqueInput
-    create: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type CartaoCreateManyUsuarioInputEnvelope = {
-    data: CartaoCreateManyUsuarioInput | CartaoCreateManyUsuarioInput[]
-  }
-
-  export type HistoricoPagamentoUpsertWithWhereUniqueWithoutUsuarioInput = {
-    where: HistoricoPagamentoWhereUniqueInput
-    update: XOR<HistoricoPagamentoUpdateWithoutUsuarioInput, HistoricoPagamentoUncheckedUpdateWithoutUsuarioInput>
-    create: XOR<HistoricoPagamentoCreateWithoutUsuarioInput, HistoricoPagamentoUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type HistoricoPagamentoUpdateWithWhereUniqueWithoutUsuarioInput = {
-    where: HistoricoPagamentoWhereUniqueInput
-    data: XOR<HistoricoPagamentoUpdateWithoutUsuarioInput, HistoricoPagamentoUncheckedUpdateWithoutUsuarioInput>
-  }
-
-  export type HistoricoPagamentoUpdateManyWithWhereWithoutUsuarioInput = {
-    where: HistoricoPagamentoScalarWhereInput
-    data: XOR<HistoricoPagamentoUpdateManyMutationInput, HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioInput>
-  }
-
-  export type HistoricoPagamentoScalarWhereInput = {
-    AND?: HistoricoPagamentoScalarWhereInput | HistoricoPagamentoScalarWhereInput[]
-    OR?: HistoricoPagamentoScalarWhereInput[]
-    NOT?: HistoricoPagamentoScalarWhereInput | HistoricoPagamentoScalarWhereInput[]
-    id?: IntFilter<"HistoricoPagamento"> | number
-    data?: DateTimeFilter<"HistoricoPagamento"> | Date | string
-    valor?: FloatFilter<"HistoricoPagamento"> | number
-    cartao?: StringFilter<"HistoricoPagamento"> | string
-    usuarioId?: IntFilter<"HistoricoPagamento"> | number
-  }
-
-  export type RecargaUpsertWithWhereUniqueWithoutUsuarioInput = {
-    where: RecargaWhereUniqueInput
-    update: XOR<RecargaUpdateWithoutUsuarioInput, RecargaUncheckedUpdateWithoutUsuarioInput>
-    create: XOR<RecargaCreateWithoutUsuarioInput, RecargaUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type RecargaUpdateWithWhereUniqueWithoutUsuarioInput = {
-    where: RecargaWhereUniqueInput
-    data: XOR<RecargaUpdateWithoutUsuarioInput, RecargaUncheckedUpdateWithoutUsuarioInput>
-  }
-
-  export type RecargaUpdateManyWithWhereWithoutUsuarioInput = {
-    where: RecargaScalarWhereInput
-    data: XOR<RecargaUpdateManyMutationInput, RecargaUncheckedUpdateManyWithoutUsuarioInput>
-  }
-
-  export type RecargaScalarWhereInput = {
-    AND?: RecargaScalarWhereInput | RecargaScalarWhereInput[]
-    OR?: RecargaScalarWhereInput[]
-    NOT?: RecargaScalarWhereInput | RecargaScalarWhereInput[]
-    id?: IntFilter<"Recarga"> | number
-    valor?: FloatFilter<"Recarga"> | number
-    tipo?: StringFilter<"Recarga"> | string
-    data?: DateTimeFilter<"Recarga"> | Date | string
-    usuarioId?: IntFilter<"Recarga"> | number
-  }
-
-  export type CartaoUpsertWithWhereUniqueWithoutUsuarioInput = {
-    where: CartaoWhereUniqueInput
-    update: XOR<CartaoUpdateWithoutUsuarioInput, CartaoUncheckedUpdateWithoutUsuarioInput>
-    create: XOR<CartaoCreateWithoutUsuarioInput, CartaoUncheckedCreateWithoutUsuarioInput>
-  }
-
-  export type CartaoUpdateWithWhereUniqueWithoutUsuarioInput = {
-    where: CartaoWhereUniqueInput
-    data: XOR<CartaoUpdateWithoutUsuarioInput, CartaoUncheckedUpdateWithoutUsuarioInput>
-  }
-
-  export type CartaoUpdateManyWithWhereWithoutUsuarioInput = {
-    where: CartaoScalarWhereInput
-    data: XOR<CartaoUpdateManyMutationInput, CartaoUncheckedUpdateManyWithoutUsuarioInput>
-  }
-
-  export type CartaoScalarWhereInput = {
-    AND?: CartaoScalarWhereInput | CartaoScalarWhereInput[]
-    OR?: CartaoScalarWhereInput[]
-    NOT?: CartaoScalarWhereInput | CartaoScalarWhereInput[]
-    id?: IntFilter<"Cartao"> | number
-    numero?: StringFilter<"Cartao"> | string
-    usuarioId?: IntFilter<"Cartao"> | number
-  }
-
-  export type UsuarioCreateWithoutCartaoInput = {
-    cpf: string
-    senha: string
-    tipo: string
-    historicos?: HistoricoPagamentoCreateNestedManyWithoutUsuarioInput
-    recargas?: RecargaCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioUncheckedCreateWithoutCartaoInput = {
-    id?: number
-    cpf: string
-    senha: string
-    tipo: string
-    historicos?: HistoricoPagamentoUncheckedCreateNestedManyWithoutUsuarioInput
-    recargas?: RecargaUncheckedCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioCreateOrConnectWithoutCartaoInput = {
-    where: UsuarioWhereUniqueInput
-    create: XOR<UsuarioCreateWithoutCartaoInput, UsuarioUncheckedCreateWithoutCartaoInput>
-  }
-
-  export type UsuarioUpsertWithoutCartaoInput = {
-    update: XOR<UsuarioUpdateWithoutCartaoInput, UsuarioUncheckedUpdateWithoutCartaoInput>
-    create: XOR<UsuarioCreateWithoutCartaoInput, UsuarioUncheckedCreateWithoutCartaoInput>
-    where?: UsuarioWhereInput
-  }
-
-  export type UsuarioUpdateToOneWithWhereWithoutCartaoInput = {
-    where?: UsuarioWhereInput
-    data: XOR<UsuarioUpdateWithoutCartaoInput, UsuarioUncheckedUpdateWithoutCartaoInput>
-  }
-
-  export type UsuarioUpdateWithoutCartaoInput = {
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUpdateManyWithoutUsuarioNestedInput
-    recargas?: RecargaUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type UsuarioUncheckedUpdateWithoutCartaoInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioNestedInput
-    recargas?: RecargaUncheckedUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type UsuarioCreateWithoutRecargasInput = {
-    cpf: string
-    senha: string
-    tipo: string
-    historicos?: HistoricoPagamentoCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioUncheckedCreateWithoutRecargasInput = {
-    id?: number
-    cpf: string
-    senha: string
-    tipo: string
-    historicos?: HistoricoPagamentoUncheckedCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoUncheckedCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioCreateOrConnectWithoutRecargasInput = {
-    where: UsuarioWhereUniqueInput
-    create: XOR<UsuarioCreateWithoutRecargasInput, UsuarioUncheckedCreateWithoutRecargasInput>
-  }
-
-  export type UsuarioUpsertWithoutRecargasInput = {
-    update: XOR<UsuarioUpdateWithoutRecargasInput, UsuarioUncheckedUpdateWithoutRecargasInput>
-    create: XOR<UsuarioCreateWithoutRecargasInput, UsuarioUncheckedCreateWithoutRecargasInput>
-    where?: UsuarioWhereInput
-  }
-
-  export type UsuarioUpdateToOneWithWhereWithoutRecargasInput = {
-    where?: UsuarioWhereInput
-    data: XOR<UsuarioUpdateWithoutRecargasInput, UsuarioUncheckedUpdateWithoutRecargasInput>
-  }
-
-  export type UsuarioUpdateWithoutRecargasInput = {
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type UsuarioUncheckedUpdateWithoutRecargasInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    historicos?: HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUncheckedUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type UsuarioCreateWithoutHistoricosInput = {
-    cpf: string
-    senha: string
-    tipo: string
-    recargas?: RecargaCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioUncheckedCreateWithoutHistoricosInput = {
-    id?: number
-    cpf: string
-    senha: string
-    tipo: string
-    recargas?: RecargaUncheckedCreateNestedManyWithoutUsuarioInput
-    Cartao?: CartaoUncheckedCreateNestedManyWithoutUsuarioInput
-  }
-
-  export type UsuarioCreateOrConnectWithoutHistoricosInput = {
-    where: UsuarioWhereUniqueInput
-    create: XOR<UsuarioCreateWithoutHistoricosInput, UsuarioUncheckedCreateWithoutHistoricosInput>
-  }
-
-  export type UsuarioUpsertWithoutHistoricosInput = {
-    update: XOR<UsuarioUpdateWithoutHistoricosInput, UsuarioUncheckedUpdateWithoutHistoricosInput>
-    create: XOR<UsuarioCreateWithoutHistoricosInput, UsuarioUncheckedCreateWithoutHistoricosInput>
-    where?: UsuarioWhereInput
-  }
-
-  export type UsuarioUpdateToOneWithWhereWithoutHistoricosInput = {
-    where?: UsuarioWhereInput
-    data: XOR<UsuarioUpdateWithoutHistoricosInput, UsuarioUncheckedUpdateWithoutHistoricosInput>
-  }
-
-  export type UsuarioUpdateWithoutHistoricosInput = {
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    recargas?: RecargaUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type UsuarioUncheckedUpdateWithoutHistoricosInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    cpf?: StringFieldUpdateOperationsInput | string
-    senha?: StringFieldUpdateOperationsInput | string
-    tipo?: StringFieldUpdateOperationsInput | string
-    recargas?: RecargaUncheckedUpdateManyWithoutUsuarioNestedInput
-    Cartao?: CartaoUncheckedUpdateManyWithoutUsuarioNestedInput
-  }
-
-  export type HistoricoPagamentoCreateManyUsuarioInput = {
-    id?: number
-    data: Date | string
-    valor: number
-    cartao: string
-  }
-
-  export type RecargaCreateManyUsuarioInput = {
-    id?: number
-    valor: number
-    tipo: string
-    data?: Date | string
-  }
-
-  export type CartaoCreateManyUsuarioInput = {
-    id?: number
-    numero: string
-  }
-
-  export type HistoricoPagamentoUpdateWithoutUsuarioInput = {
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-    valor?: FloatFieldUpdateOperationsInput | number
-    cartao?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type HistoricoPagamentoUncheckedUpdateWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-    valor?: FloatFieldUpdateOperationsInput | number
-    cartao?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type HistoricoPagamentoUncheckedUpdateManyWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-    valor?: FloatFieldUpdateOperationsInput | number
-    cartao?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type RecargaUpdateWithoutUsuarioInput = {
-    valor?: FloatFieldUpdateOperationsInput | number
-    tipo?: StringFieldUpdateOperationsInput | string
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type RecargaUncheckedUpdateWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    valor?: FloatFieldUpdateOperationsInput | number
-    tipo?: StringFieldUpdateOperationsInput | string
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type RecargaUncheckedUpdateManyWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    valor?: FloatFieldUpdateOperationsInput | number
-    tipo?: StringFieldUpdateOperationsInput | string
-    data?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type CartaoUpdateWithoutUsuarioInput = {
-    numero?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type CartaoUncheckedUpdateWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    numero?: StringFieldUpdateOperationsInput | string
-  }
-
-  export type CartaoUncheckedUpdateManyWithoutUsuarioInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    numero?: StringFieldUpdateOperationsInput | string
   }
 
 

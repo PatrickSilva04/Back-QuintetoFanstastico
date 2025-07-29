@@ -1,16 +1,12 @@
+
 import { Router } from 'express'
-import { Request, Response } from 'express'
+import userController from '../controllers/user'
 const router = Router()
 
-export const registerUser = async (req: Request, res: Response) => {
-    // Implement registration logic here
-};
-
-export const loginUser = async (req: Request, res: Response) => {
-    // Implement login logic here
-};
-
-router.post('/usuarios', registerUser);
-router.post('/login', loginUser);
+router.post('/usuarios', userController.create)
+router.get('/usuarios', userController.read)
+router.put('/usuarios/:id', userController.update)
+router.delete('/usuarios/:id', userController.delete)
+router.post('/login', userController.login)
 
 export default router;

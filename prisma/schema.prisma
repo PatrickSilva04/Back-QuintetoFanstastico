@@ -10,20 +10,16 @@ datasource db {
 
 model Usuario {
   id        Int     @id @default(autoincrement())
-  cpf       String  @unique
+  email       String  @unique
   senha     String
   tipo      String  // "FISICA" ou "JURIDICA"
-  historicos HistoricoPagamento[]
-  recargas  Recarga[]
-
-  Cartao Cartao[]
+ 
 }
 
 model Cartao {
   id        Int     @id @default(autoincrement())
   numero    String  @unique
   usuarioId Int
-  usuario   Usuario @relation(fields: [usuarioId], references: [id])
 }
 
 model Recarga {
@@ -32,7 +28,6 @@ model Recarga {
   tipo       String   // Pix, Cartão, Boleto
   data       DateTime @default(now())
   usuarioId  Int
-  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
 }
 
 model HistoricoPagamento {
@@ -41,7 +36,7 @@ model HistoricoPagamento {
   valor      Float
   cartao     String
   usuarioId  Int
-  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  
 }
 
 model LinhaOnibus {
