@@ -43,4 +43,4 @@ A API sobe em `http://localhost:9090`, que é o endereço que o front-end
 ## Autor
 
 Patrick Ferreira da Silva — [GitHub](https://github.com/PatrickSilva04) ·
-[LinkedIn](https://www.linkedin.com/in/patrick-silva-a04a55155)
+[LinkedIn](https://www.linkedin.com/in/patrickferreirasilva)
