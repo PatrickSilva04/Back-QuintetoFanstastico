@@ -1,64 +1,46 @@
-✅ Passo a passo de instalação – 
+# Back-end — Cartão Transporte (TCC)
 
-🧱 1. Iniciar o projeto
+API REST do projeto de conclusão de curso de cartão transporte. Este é o
+**back-end**; o front-end fica no repositório
+[Crud-TCC](https://github.com/PatrickSilva04/Crud-TCC).
 
-npm init
+## Tecnologias
 
-🚀 2. Instalar dependências principais
+- Node.js + Express
+- TypeScript
+- Prisma + SQLite
+- CORS
 
-npm install express
+## O que a API oferece
 
-npm install cors
+- Usuários: cadastro, login e gerenciamento (CRUD)
+- Cartão transporte do usuário
+- Recarga do cartão
+- Histórico de pagamentos/uso
+- Linhas de ônibus de Curitiba
 
-npm install http
+Modelos no banco (Prisma): `Usuario`, `Cartao`, `Recarga`,
+`HistoricoPagamento` e `LinhaOnibus`.
 
-⚙️ 3. Instalar dependências de desenvolvimento (DevDependencies)
+## Como rodar
 
-npm install ts-node-dev --save-dev
+Pré-requisitos: Node.js instalado.
 
-npm install typescript tsx @types/node --save-dev
+```bash
+git clone https://github.com/PatrickSilva04/Back-QuintetoFanstastico.git
+cd Back-QuintetoFanstastico
+npm install
+npx prisma migrate dev
+npm run dev
+```
 
-npm install prisma --save-dev
+A API sobe em `http://localhost:9090`, que é o endereço que o front-end
+([Crud-TCC](https://github.com/PatrickSilva04/Crud-TCC)) espera.
 
-npm install @types/cors --save-dev
+> Configure a variável `DATABASE_URL` no arquivo `.env` apontando para o
+> banco SQLite, conforme o `prisma/schema.prisma`.
 
-npm install @types/express --save-dev
+## Autor
 
-🧠 4. Iniciar configuração TypeScript
-
-npx tsc --init
-
-🗃️ 5. Inicializar o Prisma com SQLite
-
-npx prisma init --datasource-provider sqlite --output ../generated/prisma
-
-Isso criará a pasta prisma/ com o arquivo schema.prisma
-
-🛠️ 6. Criar e aplicar a migração do banco de dados
-
-npx prisma migrate dev --name init
-
-⚒️ 7. Gerar o cliente Prisma
-
-npx prisma generate
-
-🧩 8. Instalar o cliente Prisma
-
-npm install @prisma/client
-
-✅ Sugestão de script dev no package.json
-
-Adicione isso dentro de "scripts" no package.json:
-
-"scripts": {
-
-  "dev": "ts-node-dev --respawn src/index.ts",
-
-  "start": "node dist/index.js"
-
-}
-
-✅ Dica importante Adicone isso no seu .env
-
-"DATABASE_URL="file:./dev.db"
-
+Patrick Ferreira da Silva — [GitHub](https://github.com/PatrickSilva04) ·
+[LinkedIn](https://www.linkedin.com/in/patrick-silva-a04a55155)
